@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLS Executive Monthly Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+:root{
+  --bg:#f5f4f0;--surface:#ffffff;--surface2:#f0ede8;
+  --text:#1a1a18;--text2:#6b6a64;
+  --border:rgba(0,0,0,.10);--border2:rgba(0,0,0,.06);
+  --r:8px;--rl:12px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#141412;--surface:#1e1e1b;--surface2:#282824;
+    --text:#f0ede8;--text2:#9aa8b8;
+    --border:rgba(255,255,255,.10);--border2:rgba(255,255,255,.06);
+  }
+}
+
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;}
+
+/* Header */
+.hdr{background:var(--surface);border-bottom:.5px solid var(--border);padding:14px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(8px);}
+.hdr-title{font-size:15px;font-weight:600;letter-spacing:-.01em;}
+.hdr-sub{font-size:12px;color:var(--text2);margin-top:1px;}
+.hdr-badge{font-size:11px;background:var(--surface2);border:.5px solid var(--border);border-radius:20px;padding:4px 12px;color:var(--text2);}
+
+/* Layout */
+.wrap{max-width:1180px;margin:0 auto;padding:28px 32px 48px;}
+.sect{margin-bottom:28px;}
+.sect-label{font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;}
+.card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--rl);padding:20px 22px;}
+.card-title{font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+
+/* Chips (month stat cards) */
+.chip{background:var(--surface2);border-radius:var(--r);padding:10px 12px;text-align:center;border:.5px solid transparent;}
+.chip-label{font-size:10px;color:var(--text2);margin-bottom:3px;}
+.chip-val{font-size:18px;font-weight:600;line-height:1.1;}
+.chip-sub{font-size:10px;color:var(--text2);margin-top:3px;}
+
+/* Tabs */
+.tabs{display:flex;gap:0;border-bottom:.5px solid var(--border);margin-bottom:20px;}
+.tab-btn{padding:9px 20px;font-size:13px;font-weight:500;color:var(--text2);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;margin-bottom:-.5px;transition:color .15s;}
+.tab-btn:hover{color:var(--text);}
+.tab-btn.active{color:#378ADD;border-bottom-color:#378ADD;}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+
+/* Small stat cards */
+.scard{background:var(--surface2);border-radius:var(--r);padding:12px 14px;}
+.slabel{font-size:11px;color:var(--text2);margin-bottom:3px;}
+.sval{font-size:26px;font-weight:500;line-height:1;}
+
+/* Gauge */
+.gcrd{background:var(--surface2);border-radius:var(--r);padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.glabel{font-size:11px;color:var(--text2);text-align:center;line-height:1.3;}
+
+/* Ticket pills */
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:var(--r);padding:3px 8px;font-size:11px;font-weight:500;}
+
+/* Aging */
+.aging-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:.5px solid var(--border2);}
+.aging-row:last-child{border-bottom:none;}
+.aging-badge{width:40px;height:40px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.aging-count{font-size:26px;font-weight:500;}
+
+/* Project table */
+.ptable{width:100%;border-collapse:collapse;font-size:12px;}
+.ptable th{text-align:left;font-weight:500;color:var(--text2);padding:6px 8px;border-bottom:.5px solid var(--border);}
+.ptable td{padding:6px 8px;vertical-align:top;border-bottom:.5px solid var(--border2);}
+.ptable tr:last-child td{border-bottom:none;}
+.pname{font-weight:500;}
+.phrs{font-size:11px;color:var(--text2);}
+.passign{font-size:11px;color:var(--text2);line-height:1.7;}
+
+/* Note/callout */
+.notebox{border:.5px solid var(--border);border-radius:var(--rl);padding:11px 14px;display:flex;gap:9px;align-items:flex-start;margin-top:12px;}
+.notebox i{font-size:16px;color:var(--text2);flex-shrink:0;margin-top:1px;}
+.notetext{font-size:13px;color:var(--text2);}
+.notestrong{font-weight:500;color:var(--text);}
+
+/* Legend */
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;font-size:11px;color:var(--text2);}
+.litem{display:flex;align-items:center;gap:5px;}
+
+/* Chart wrap */
+.cw{position:relative;width:100%;}
+
+/* HR divider */
+hr{border:none;border-top:.5px solid var(--border2);margin:14px 0;}
+
+/* Footer */
+.footer{text-align:center;font-size:12px;color:var(--text2);padding:20px 0;border-top:.5px solid var(--border2);margin-top:16px;}
+
+@media(max-width:768px){
+  .wrap{padding:16px;}
+  .g2{grid-template-columns:1fr;}
+  .hdr{padding:12px 16px;}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div>
+    <div class="hdr-title">PLS Executive Monthly Dashboard</div>
+    <div class="hdr-sub">Professional &amp; Managed Services · Performance Metrics</div>
+  </div>
+  <span class="hdr-badge">Jan – Jun 2026</span>
+</header>
+
+<div class="wrap">
+
+  <!-- ═══ TOTAL HOURS TREND ═══ -->
+  <section class="sect">
+    <div class="sect-label">Total hours · month over month</div>
+    <div class="card">
+      <div id="hrs-chips" style="display:grid;gap:8px;margin-bottom:16px;"></div>
+      <div class="cw" style="height:240px;"><canvas id="chart-total-hrs" role="img" aria-label="Total hours Jan-Jun 2026"></canvas></div>
+    </div>
+  </section>
+
+  <!-- ═══ HOURS BY CLIENT + TICKET TRENDS ═══ -->
+  <div class="g2 sect">
+
+    <div class="card">
+      <div class="card-title">Hours by client</div>
+      <div id="client-legend" class="legend"></div>
+      <div class="cw" style="height:340px;"><canvas id="chart-clients" role="img" aria-label="Hours by client Jan-Jun 2026"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Ticket trends</div>
+      <div style="display:flex;align-items:center;gap:5px;margin-bottom:6px;">
+        <i class="ti ti-trending-up" style="font-size:14px;color:var(--text2);" aria-hidden="true"></i>
+        <span style="font-size:12px;color:var(--text2);">Tickets opened (Dec–Jun)</span>
+      </div>
+      <div class="cw" style="height:170px;margin-bottom:18px;"><canvas id="chart-opened" role="img" aria-label="Tickets opened per month"></canvas></div>
+      <div style="display:flex;align-items:center;gap:5px;margin-bottom:6px;">
+        <i class="ti ti-stack" style="font-size:14px;color:var(--text2);" aria-hidden="true"></i>
+        <span style="font-size:12px;color:var(--text2);">Backlog (Jan–Jun)</span>
+      </div>
+      <div class="cw" style="height:145px;"><canvas id="chart-backlog" role="img" aria-label="Backlog per month"></canvas></div>
+    </div>
+
+  </div>
+
+  <!-- ═══ MONTHLY DETAIL TABS ═══ -->
+  <section class="sect">
+    <div class="sect-label">Monthly detail</div>
+    <div class="tabs" id="tabNav"></div>
+    <div id="tabContent"></div>
+  </section>
+
+</div>
+
+<footer class="footer">Last updated July 7, 2026 &nbsp;·&nbsp; PLS Managed Services &nbsp;·&nbsp; <a href="https://github.com/JonnyBir/pls-executive-monthly-bar-metrics" style="color:var(--text2);text-decoration:none;" target="_blank" rel="noopener">GitHub</a></footer>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────────────────────
+const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+const TC  = isDark ? '#9aa8b8' : '#888780';   // tick / axis label color
+const GC  = isDark ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.07)'; // grid color
+const TRK = isDark ? '#3a3936' : '#D3D1C7';  // gauge / donut track color
+
+const MONTH_LABELS = ['January','February','March','April','May','June'];
+const MONTH_HRS    = [98.5, 123.25, 210.5, 149.5, 174.5, 139.25];
+
+const CLIENTS = [
+  { label:'BEA MS Support',                  color:'#7F77DD', dash:[],    point:'circle',  data:[0,     0,     0,     4.75,  2.5,   0    ] },
+  { label:'BRO MS GCP Support',               color:'#EF9F27', dash:[5,3], point:'rect',    data:[0,     4,     2,     5.5,   4,     0    ] },
+  { label:'EAR MS Support',                   color:'#378ADD', dash:[],    point:'rectRot', data:[19.25, 25.5,  41.75, 31.25, 24.5,  22.5 ] },
+  { label:'PER AWS PLS',                      color:'#1D9E75', dash:[5,3], point:'circle',  data:[18,    47.5,  39,    16.5,  38.25, 32.25] },
+  { label:'PER MS Looker Unlimited Monthly',  color:'#D85A30', dash:[],    point:'rect',    data:[44.75, 38.25, 94.25, 65.5,  61.5,  65.5 ] },
+  { label:'TEA AWS PLS',                      color:'#D4537E', dash:[5,3], point:'rectRot', data:[16.5,  8,     33.5,  26,    43.75, 19   ] }
+];
+
+const MONTHS = {
+  april: {
+    label:'April 2026', period:'April 1st – April 30th',
+    tickets:{ new:19, closed:12, open:14, breakdown:null },
+    kpis:{ sla:0, hours:149.5, hoursMax:200, defl:58, respLabel:'45 min', respRaw:45 },
+    execNote:'Ticket volume decreased 5% MoM, SLA performance at 100%, with 6 aging tickets under active escalation.',
+    aging:{ d30:4, d30note:'', d14:2, d7:0, d7note:'', callout:'Aging tickets under active review; structured aging review process in assessment.' },
+    projects:[
+      { name:'BEA MS Support',            hrs:4.75,  a:[['Angel Rosario',1.5],['Brandon Barker',1],['Russell Barker',2.25]] },
+      { name:'BRO MS GCP Support',        hrs:5.5,   a:[['Brandon Barker',3],['Russell Barker',2.5]] },
+      { name:'EAR MS Support',            hrs:31.25, a:[['Angel Rosario',7.5],['Brandon Barker',15.5],['Jon Birgel',5.5],['Russell Barker',2.75]] },
+      { name:'PER AWS PLS',               hrs:16.5,  a:[['Angel Rosario',3.5],['Brandon Barker',2],['Jon Birgel',11]] },
+      { name:'PER MS Looker Unlimited',   hrs:65.5,  a:[['Angel Rosario',13.5],['Brandon Barker',22]] },
+      { name:'TEA AWS PLS',               hrs:26,    a:[['Angel Rosario',2],['Brandon Barker',10],['Jon Birgel',5.5],['Russell Barker',8.5]] }
+    ],
+    deflTrend:'Apr 2026'
+  },
+  may: {
+    label:'May 2026', period:'May 1st – May 31st',
+    tickets:{
+      new:12, closed:9, open:11,
+      breakdown:[
+        { label:'AWS',    count:4, color:'#378ADD', bg:'#E6F1FB', tc:'#185FA5', pct:33.3 },
+        { label:'GCP',    count:2, color:'#EF9F27', bg:'#FAEEDA', tc:'#633806', pct:16.7 },
+        { label:'Looker', count:6, color:'#7F77DD', bg:'#EEEDFE', tc:'#3C3489', pct:50   }
+      ]
+    },
+    kpis:{ sla:0, hours:174.5, hoursMax:200, defl:88, respLabel:'< 15 min', respRaw:15 },
+    execNote:'Ticket volume down 37% MoM, deflection rate up to 88%, first response under 15 min, with 9 aging tickets requiring active attention.',
+    aging:{ d30:9, d30note:'2 Open Issues · 7 Features', d14:0, d7:1, d7note:'1 Open Issue', callout:'9 aging tickets identified; structured aging review process underway.' },
+    projects:[
+      { name:'BEA MS Support',            hrs:2.5,   a:[['Angel Rosario',2.5]] },
+      { name:'BRO MS GCP Support',        hrs:4,     a:[['Brandon Barker',4]] },
+      { name:'EAR MS Support',            hrs:24.5,  a:[['Angel Rosario',0.5],['Brandon Barker',13],['Jon Birgel',6],['Russell Barker',5]] },
+      { name:'PER AWS PLS',               hrs:38.25, a:[['Brandon Barker',25],['Jon Birgel',9.5],['Russell Barker',3.75]] },
+      { name:'PER MS Looker Unlimited',   hrs:61.5,  a:[['Angel Rosario',17.5],['Brandon Barker',27],['Russell Barker',17]] },
+      { name:'TEA AWS PLS',               hrs:43.75, a:[['Angel Rosario',1.5],['Brandon Barker',23],['Jon Birgel',6.5],['Russell Barker',12.75]] }
+    ],
+    deflTrend:'↑ from 58%'
+  },
+  june: {
+    label:'June 2026', period:'June 1st – June 30th',
+    tickets:{
+      new:11, closed:11, open:10,
+      breakdown:[
+        { label:'AWS',    count:3, color:'#378ADD', bg:'#E6F1FB', tc:'#185FA5', pct:27.3 },
+        { label:'GCP',    count:4, color:'#EF9F27', bg:'#FAEEDA', tc:'#633806', pct:36.4 },
+        { label:'Looker', count:4, color:'#7F77DD', bg:'#EEEDFE', tc:'#3C3489', pct:36.4 }
+      ]
+    },
+    kpis:{ sla:0, hours:139.25, hoursMax:200, defl:56, respLabel:'< 15 min', respRaw:15 },
+    execNote:'Ticket volume steady at 11 (GCP & Looker 4 each, AWS 3), 100% close rate, hours down to 139.25 with 8 aging tickets under active review.',
+    aging:{ d30:8, d30note:'6 Features · 2 Issues', d14:0, d7:0, d7note:'', callout:'8 aging tickets (6 Features + 2 Issues over 30 days); no tickets in the 7 or 14-day windows.' },
+    projects:[
+      { name:'EAR MS Support',            hrs:22.5,  a:[['Brandon Barker',4],['Jon Birgel',3],['Russell Barker',15.5]] },
+      { name:'PER AWS PLS',               hrs:32.25, a:[['Brandon Barker',21],['Jon Birgel',8.5],['Russell Barker',2.75]] },
+      { name:'PER MS Looker Unlimited',   hrs:65.5,  a:[['Angel Rosario',18],['Brandon Barker',36],['Russell Barker',11.5]] },
+      { name:'TEA AWS PLS',               hrs:19,    a:[['Angel Rosario',1],['Brandon Barker',14],['Jon Birgel',3],['Russell Barker',1]] }
+    ],
+    deflTrend:'↓ from 88%'
+  }
+};
+
+// ─────────────────────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────────────────────
+function halfGauge(value, max, color, label, displayText) {
+  const fill = value === 0 ? 0 : Math.round((value / max) * 101);
+  const fs = displayText.length > 6 ? '9' : '11';
+  return `<div class="gcrd">
+    <svg width="80" height="50" viewBox="0 0 80 50" role="img" aria-label="${label}: ${displayText}">
+      <path d="M8,48 A32,32 0 0,1 72,48" fill="none" stroke="${TRK}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M8,48 A32,32 0 0,1 72,48" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${fill},101"/>
+      <text x="40" y="34" text-anchor="middle" font-size="${fs}" font-weight="500" fill="${color}">${displayText}</text>
+    </svg>
+    <span class="glabel">${label}</span>
+  </div>`;
+}
+
+function donut(value, max, color, label, sublabel) {
+  const fill = Math.round((value / max) * 239);
+  return `<div class="scard" style="text-align:center;">
+    <p class="slabel">${label}</p>
+    <svg width="90" height="90" viewBox="0 0 100 100" role="img" aria-label="${label}: ${value}" style="display:block;margin:4px auto 0;">
+      <circle cx="50" cy="50" r="38" fill="none" stroke="${TRK}" stroke-width="9"/>
+      <circle cx="50" cy="50" r="38" fill="none" stroke="${color}" stroke-width="9"
+        stroke-dasharray="${fill} 239" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+      <text x="50" y="47" text-anchor="middle" font-size="13" font-weight="500" fill="${color}">${value}</text>
+      <text x="50" y="60" text-anchor="middle" font-size="9" fill="#888780">${sublabel}</text>
+    </svg>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// TAB CONTENT RENDERER
+// ─────────────────────────────────────────────────────────────
+function renderTab(key) {
+  const d = MONTHS[key];
+  const k = d.kpis;
+
+  // ── Ticket volume section ──
+  let ticketHtml = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;">
+      <div class="scard" style="display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <p class="slabel">New tickets opened</p>
+          <p style="font-size:36px;font-weight:500;line-height:1;">${d.tickets.new}</p>
+        </div>`;
+
+  if (d.tickets.breakdown) {
+    ticketHtml += `<div style="border-top:.5px solid var(--border2);padding-top:8px;display:flex;flex-direction:column;gap:5px;">`;
+    d.tickets.breakdown.forEach(b => {
+      ticketHtml += `<div style="display:flex;align-items:center;justify-content:space-between;">
+        <span class="pill" style="background:${b.bg};color:${b.tc};">
+          <span style="width:6px;height:6px;border-radius:50%;background:${b.color};display:inline-block;"></span>${b.label}
+        </span>
+        <span style="font-size:13px;font-weight:500;">${b.count}</span>
+      </div>`;
+    });
+    const bars = d.tickets.breakdown.map(b => `<div style="width:${b.pct}%;background:${b.color};"></div>`).join('');
+    ticketHtml += `<div style="height:7px;border-radius:4px;overflow:hidden;display:flex;margin-top:2px;">${bars}</div></div>`;
+  }
+
+  ticketHtml += `</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="scard" style="padding:10px 12px;">
+          <p class="slabel">Tickets closed</p>
+          <p style="font-size:22px;font-weight:500;">${d.tickets.closed}</p>
+        </div>
+        <div class="scard" style="padding:10px 12px;">
+          <p class="slabel">Tickets still open</p>
+          <p style="font-size:22px;font-weight:500;">${d.tickets.open}</p>
+        </div>
+      </div>
+    </div>`;
+
+  // ── Performance gauges ──
+  const gaugesHtml = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+    ${halfGauge(k.sla,   100,         '#1D9E75', 'SLA violations',   '0%')}
+    ${halfGauge(k.hours, k.hoursMax,  '#378ADD', 'Total hours',      String(k.hours))}
+    ${halfGauge(k.defl,  100,         '#EF9F27', 'Deflection rate',  k.defl+'%')}
+    ${halfGauge(k.respRaw, 120,       '#7F77DD', 'Avg 1st response', k.respLabel)}
+  </div>`;
+
+  // ── Aging ──
+  const agingHtml = `
+    <div style="border:.5px solid var(--border2);border-radius:10px;padding:0 12px;">
+      <div class="aging-row">
+        <div class="aging-badge" style="background:#FCEBEB;"><i class="ti ti-clock" aria-hidden="true" style="font-size:20px;color:#E24B4A;"></i></div>
+        <div style="flex:1;">
+          <span class="aging-count">${d.aging.d30}</span>
+          <span style="font-size:14px;color:var(--text2);margin-left:6px;">tickets over 30 days</span>
+        </div>
+        ${d.aging.d30note ? `<span style="font-size:11px;color:var(--text2);">${d.aging.d30note}</span>` : ''}
+      </div>
+      <div class="aging-row">
+        <div class="aging-badge" style="background:#FAEEDA;"><i class="ti ti-clock" aria-hidden="true" style="font-size:20px;color:#EF9F27;"></i></div>
+        <div style="flex:1;">
+          <span class="aging-count">${d.aging.d14}</span>
+          <span style="font-size:14px;color:var(--text2);margin-left:6px;">tickets over 14 days</span>
+        </div>
+      </div>
+      <div class="aging-row">
+        <div class="aging-badge" style="background:#EAF3DE;"><i class="ti ti-clock" aria-hidden="true" style="font-size:20px;color:#639922;"></i></div>
+        <div style="flex:1;">
+          <span class="aging-count">${d.aging.d7}</span>
+          <span style="font-size:14px;color:var(--text2);margin-left:6px;">tickets over 7 days</span>
+        </div>
+        ${d.aging.d7note ? `<span style="font-size:11px;color:var(--text2);">${d.aging.d7note}</span>` : ''}
+      </div>
+    </div>
+    <div class="notebox">
+      <i class="ti ti-search" aria-hidden="true"></i>
+      <span class="notetext">${d.aging.callout}</span>
+    </div>`;
+
+  // ── Project table ──
+  const projRows = d.projects.map(p => `
+    <tr>
+      <td><span class="pname">${p.name}</span><br><span class="phrs">${p.hrs} hrs</span></td>
+      <td class="passign">${p.a.map(([n,h]) => `${n}: ${h}`).join('<br>')}</td>
+    </tr>`).join('');
+
+  return `
+    <p style="font-size:12px;color:var(--text2);margin-bottom:14px;">Period: <strong style="font-weight:500;color:var(--text);">${d.period}</strong></p>
+
+    <!-- Executive summary + aging -->
+    <div class="g2" style="margin-bottom:16px;">
+
+      <div class="card">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+          <div>
+            <p class="card-title">Ticket volume &amp; flow</p>
+            ${ticketHtml}
+          </div>
+          <div>
+            <p class="card-title">Performance &amp; efficiency</p>
+            ${gaugesHtml}
+          </div>
+        </div>
+        <div class="notebox">
+          <i class="ti ti-bulb" aria-hidden="true"></i>
+          <span class="notetext"><span class="notestrong">Executive note: </span>${d.execNote}</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="card-title">Aging tickets</p>
+        ${agingHtml}
+      </div>
+
+    </div>
+
+    <!-- Project breakdown -->
+    <div class="card">
+      <p class="card-title">Project breakdown</p>
+      <div style="display:grid;grid-template-columns:1fr 280px;gap:24px;align-items:start;">
+        <table class="ptable" role="table" aria-label="Project hours and assignees for ${d.label}">
+          <thead><tr><th>Project</th><th>Assignees</th></tr></thead>
+          <tbody>${projRows}</tbody>
+        </table>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          ${donut(k.hours,  250, '#378ADD', 'Total hours',    'hrs')}
+          ${donut(k.defl,   100, '#EF9F27', 'Deflection rate', d.deflTrend)}
+        </div>
+      </div>
+    </div>`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// BUILD TABS
+// ─────────────────────────────────────────────────────────────
+const tabKeys = ['april','may','june'];
+const tabNav  = document.getElementById('tabNav');
+const tabCont = document.getElementById('tabContent');
+
+tabKeys.forEach((key, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'tab-btn' + (i === 0 ? ' active' : '');
+  btn.textContent = MONTHS[key].label;
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + key).classList.add('active');
+  });
+  tabNav.appendChild(btn);
+
+  const pane = document.createElement('div');
+  pane.id   = 'tab-' + key;
+  pane.className = 'tab-pane' + (i === 0 ? ' active' : '');
+  pane.innerHTML = renderTab(key);
+  tabCont.appendChild(pane);
+});
+
+// ─────────────────────────────────────────────────────────────
+// TOTAL HOURS CHIPS
+// ─────────────────────────────────────────────────────────────
+const peakIdx  = MONTH_HRS.indexOf(Math.max(...MONTH_HRS));
+const lastIdx  = MONTH_HRS.length - 1;
+const momRaw   = ((MONTH_HRS[lastIdx] - MONTH_HRS[lastIdx-1]) / MONTH_HRS[lastIdx-1] * 100);
+const momStr   = momRaw.toFixed(1);
+const momUp    = momRaw >= 0;
+
+const chipsEl = document.getElementById('hrs-chips');
+chipsEl.style.gridTemplateColumns = `repeat(${MONTH_HRS.length}, 1fr)`;
+
+MONTH_HRS.forEach((h, i) => {
+  const isPeak   = i === peakIdx;
+  const isLatest = i === lastIdx;
+  const el = document.createElement('div');
+  el.className = 'chip';
+
+  let valColor = '', subColor = '', subText = 'hrs';
+  if (isPeak) {
+    el.style.border = '1.5px solid #B5D4F4';
+    valColor = '#185FA5'; subColor = '#378ADD'; subText = 'peak';
+  } else if (isLatest) {
+    el.style.border = momUp ? '1.5px solid #9FE1CB' : '1.5px solid #F7C1C1';
+    valColor = momUp ? '#0F6E56' : '#A32D2D';
+    subColor = momUp ? '#1D9E75' : '#E24B4A';
+    subText  = (momUp ? '↑ +' : '↓ ') + momStr + '%';
+  }
+
+  el.innerHTML = `
+    <div class="chip-label">${MONTH_LABELS[i].slice(0,3)}</div>
+    <div class="chip-val" ${valColor ? `style="color:${valColor}"` : ''}>${h}</div>
+    <div class="chip-sub" ${subColor ? `style="color:${subColor}"` : ''}>${subText}</div>`;
+  chipsEl.appendChild(el);
+});
+
+// ─────────────────────────────────────────────────────────────
+// CHART: TOTAL HOURS LINE
+// ─────────────────────────────────────────────────────────────
+new Chart(document.getElementById('chart-total-hrs'), {
+  type: 'line',
+  data: {
+    labels: MONTH_LABELS,
+    datasets: [{
+      data: MONTH_HRS,
+      borderColor: '#378ADD',
+      backgroundColor: 'rgba(55,138,221,.08)',
+      borderWidth: 2.5,
+      pointRadius: 7, pointHoverRadius: 9,
+      pointBackgroundColor: '#378ADD',
+      pointBorderColor: isDark ? '#1e1e1b' : '#ffffff',
+      pointBorderWidth: 2,
+      fill: true, tension: 0.35
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    layout: { padding: { top: 26, right: 16 } },
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.y} hrs` } } },
+    scales: {
+      x: { ticks: { color: TC, font: { size: 12 }, autoSkip: false }, grid: { color: GC }, border: { color: GC } },
+      y: { min: 0, max: 250, ticks: { color: TC, font: { size: 11 }, stepSize: 50, callback: v => v + ' hrs' }, grid: { color: GC }, border: { color: GC } }
+    }
+  },
+  plugins: [{
+    id: 'totalLabels',
+    afterDatasetsDraw(chart) {
+      const ctx = chart.ctx;
+      chart.getDatasetMeta(0).data.forEach((pt, i) => {
+        ctx.fillStyle = isDark ? '#85B7EB' : '#185FA5';
+        ctx.font = '500 11px -apple-system,sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(MONTH_HRS[i] + ' hrs', pt.x, pt.y - 14);
+      });
+    }
+  }]
+});
+
+// ─────────────────────────────────────────────────────────────
+// CLIENT LEGEND (custom)
+// ─────────────────────────────────────────────────────────────
+const legEl = document.getElementById('client-legend');
+CLIENTS.forEach(c => {
+  const span = document.createElement('span');
+  span.className = 'litem';
+  const dotStyle = c.point === 'circle'  ? 'border-radius:50%' :
+                   c.point === 'rectRot' ? 'transform:rotate(45deg)' : '';
+  span.innerHTML = `<span style="width:16px;height:2.5px;background:${c.color};display:inline-block;border-radius:2px;"></span><span style="width:7px;height:7px;background:${c.color};display:inline-block;flex-shrink:0;${dotStyle}"></span>${c.label}`;
+  legEl.appendChild(span);
+});
+
+// ─────────────────────────────────────────────────────────────
+// CHART: HOURS BY CLIENT
+// ─────────────────────────────────────────────────────────────
+new Chart(document.getElementById('chart-clients'), {
+  type: 'line',
+  data: {
+    labels: MONTH_LABELS,
+    datasets: CLIENTS.map(c => ({
+      label: c.label,
+      data: c.data,
+      borderColor: c.color,
+      backgroundColor: c.color + '18',
+      borderWidth: 2.5,
+      borderDash: c.dash,
+      pointStyle: c.point,
+      pointRadius: 6, pointHoverRadius: 8,
+      pointBackgroundColor: c.color,
+      fill: false, tension: 0.3
+    }))
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y} hrs` } } },
+    scales: {
+      x: { ticks: { color: TC, font: { size: 11 }, autoSkip: false }, grid: { color: GC }, border: { color: GC } },
+      y: { beginAtZero: true, ticks: { color: TC, font: { size: 11 }, callback: v => v + ' hrs' }, grid: { color: GC }, border: { color: GC } }
+    }
+  }
+});
+
+// ─────────────────────────────────────────────────────────────
+// CHART: TICKETS OPENED
+// ─────────────────────────────────────────────────────────────
+const OPENED_LABELS = ['Dec','Jan','Feb','Mar','Apr','May','Jun'];
+const OPENED_VALS   = [5, 12, 21, 20, 19, 12, 11];
+new Chart(document.getElementById('chart-opened'), {
+  type: 'line',
+  data: {
+    labels: OPENED_LABELS,
+    datasets: [{ data: OPENED_VALS, borderColor: '#639922', backgroundColor: 'rgba(99,153,34,.10)', borderWidth: 2.5, pointRadius: 5, pointBackgroundColor: '#639922', fill: true, tension: 0.4 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    layout: { padding: { top: 22, right: 12 } },
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.y} tickets` } } },
+    scales: {
+      x: { ticks: { color: TC, font: { size: 11 }, autoSkip: false }, grid: { color: GC }, border: { color: GC } },
+      y: { min: 0, max: 25, ticks: { color: TC, font: { size: 10 }, stepSize: 5 }, grid: { color: GC }, border: { color: GC } }
+    }
+  },
+  plugins: [{
+    id: 'openedLabels',
+    afterDatasetsDraw(chart) {
+      const ctx = chart.ctx;
+      chart.getDatasetMeta(0).data.forEach((pt, i) => {
+        ctx.fillStyle = isDark ? '#b8d88a' : '#3B6D11';
+        ctx.font = '11px -apple-system,sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(OPENED_VALS[i], pt.x, pt.y - 10);
+      });
+    }
+  }]
+});
+
+// ─────────────────────────────────────────────────────────────
+// CHART: BACKLOG
+// ─────────────────────────────────────────────────────────────
+const BACKLOG_VALS = [8, 16, 15, 14, 11, 10];
+new Chart(document.getElementById('chart-backlog'), {
+  type: 'bar',
+  data: {
+    labels: ['Jan','Feb','Mar','Apr','May','Jun'],
+    datasets: [{ data: BACKLOG_VALS, backgroundColor: '#378ADD', borderRadius: 3, borderSkipped: false }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    layout: { padding: { top: 18, right: 12 } },
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.y} tickets` } } },
+    scales: {
+      x: { ticks: { color: TC, font: { size: 11 }, autoSkip: false }, grid: { color: GC }, border: { color: GC } },
+      y: { min: 0, max: 20, ticks: { color: TC, font: { size: 10 }, stepSize: 5 }, grid: { color: GC }, border: { color: GC } }
+    }
+  },
+  plugins: [{
+    id: 'backlogLabels',
+    afterDatasetsDraw(chart) {
+      const ctx = chart.ctx;
+      chart.getDatasetMeta(0).data.forEach((bar, i) => {
+        ctx.fillStyle = isDark ? '#aac8ee' : '#185FA5';
+        ctx.font = '500 11px -apple-system,sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(BACKLOG_VALS[i], bar.x, bar.y - 7);
+      });
+    }
+  }]
+});
+</script>
+</body>
+</html>
