@@ -456,7 +456,7 @@ new Chart(document.getElementById('chart-clients'), {
 const OV = [5,12,21,20,19,12,11,11];
 new Chart(document.getElementById('chart-opened'), {
   type:'line',
-  data:{ labels:['Dec','Jan','Feb','Mar','Apr','May','Jun'], datasets:[{ data:OV, borderColor:'#639922', backgroundColor:'rgba(99,153,34,.10)', borderWidth:2.5, pointRadius:5, pointBackgroundColor:'#639922', fill:true, tension:0.4 }] },
+  data:{ labels:['Dec','Jan','Feb','Mar','Apr','May','Jun','Jul'], datasets:[{ data:OV, borderColor:'#639922', backgroundColor:'rgba(99,153,34,.10)', borderWidth:2.5, pointRadius:5, pointBackgroundColor:'#639922', fill:true, tension:0.4 }] },
   options:{ responsive:true, maintainAspectRatio:false, layout:{padding:{top:22,right:12}}, plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.parsed.y} tickets`}}}, scales:{ x:{ticks:{color:TC,font:{size:11},autoSkip:false},grid:{color:GC},border:{color:GC}}, y:{min:0,max:25,ticks:{color:TC,font:{size:10},stepSize:5},grid:{color:GC},border:{color:GC}} } },
   plugins:[{ id:'ol', afterDatasetsDraw(chart){ const ctx=chart.ctx; chart.getDatasetMeta(0).data.forEach((pt,i)=>{ ctx.fillStyle=isDark?'#b8d88a':'#3B6D11'; ctx.font='11px -apple-system,sans-serif'; ctx.textAlign='center'; ctx.fillText(OV[i],pt.x,pt.y-10); }); } }]
 });
@@ -465,7 +465,7 @@ new Chart(document.getElementById('chart-opened'), {
 const BV = [8,16,15,14,11,10,9];
 new Chart(document.getElementById('chart-backlog'), {
   type:'bar',
-  data:{ labels:['Jan','Feb','Mar','Apr','May','Jun'], datasets:[{ data:BV, backgroundColor:'#378ADD', borderRadius:3, borderSkipped:false }] },
+  data:{ labels:['Jan','Feb','Mar','Apr','May','Jun','Jul'], datasets:[{ data:BV, backgroundColor:'#378ADD', borderRadius:3, borderSkipped:false }] },
   options:{ responsive:true, maintainAspectRatio:false, layout:{padding:{top:18,right:12}}, plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.parsed.y} tickets`}}}, scales:{ x:{ticks:{color:TC,font:{size:11},autoSkip:false},grid:{color:GC},border:{color:GC}}, y:{min:0,max:20,ticks:{color:TC,font:{size:10},stepSize:5},grid:{color:GC},border:{color:GC}} } },
   plugins:[{ id:'bl', afterDatasetsDraw(chart){ const ctx=chart.ctx; chart.getDatasetMeta(0).data.forEach((bar,i)=>{ ctx.fillStyle=isDark?'#aac8ee':'#185FA5'; ctx.font='500 11px -apple-system,sans-serif'; ctx.textAlign='center'; ctx.fillText(BV[i],bar.x,bar.y-7); }); } }]
 });
