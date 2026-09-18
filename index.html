@@ -110,7 +110,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <div class="hdr-title">PLS Executive Monthly Dashboard</div>
     <div class="hdr-sub">Professional &amp; Managed Services · Performance Metrics</div>
   </div>
-  <span class="hdr-badge">Jan – Jul 2026</span>
+  <span class="hdr-badge">Jan – Aug 2026</span>
 </header>
 
 <div class="wrap">
@@ -155,7 +155,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 </div>
 
-<footer class="footer">Last updated August 20, 2026 &nbsp;·&nbsp; PLS Managed Services &nbsp;·&nbsp; <a href="https://github.com/JonnyBir/pls-executive-monthly-bar-metrics" style="color:var(--text2);text-decoration:none;" target="_blank" rel="noopener">GitHub</a></footer>
+<footer class="footer">Last updated September 18, 2026 &nbsp;·&nbsp; PLS Managed Services &nbsp;·&nbsp; <a href="https://github.com/JonnyBir/pls-executive-monthly-bar-metrics" style="color:var(--text2);text-decoration:none;" target="_blank" rel="noopener">GitHub</a></footer>
 
 <script>
 const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
@@ -163,16 +163,16 @@ const TC  = isDark ? '#7aabcf' : '#4a6785';
 const GC  = isDark ? 'rgba(255,255,255,.07)' : 'rgba(55,138,221,.10)';
 const TRK = isDark ? '#1a3352' : '#C8DEFA';
 
-const MONTH_LABELS = ['January','February','March','April','May','June','July'];
-const MONTH_HRS    = [98.5, 123.25, 210.5, 149.5, 174.5, 139.25, 110.75];
+const MONTH_LABELS = ['January','February','March','April','May','June','July','August'];
+const MONTH_HRS    = [98.5, 123.25, 210.5, 149.5, 174.5, 139.25, 110.75, 133];
 
 const CLIENTS = [
-  { label:'BEA MS Support',                 color:'#7F77DD', dash:[],    point:'circle',  data:[0,     0,     0,     4.75,  2.5,   0,    0    ] },
-  { label:'BRO MS GCP Support',              color:'#EF9F27', dash:[5,3], point:'rect',    data:[0,     4,     2,     5.5,   4,     0,    5.75 ] },
-  { label:'EAR MS Support',                  color:'#378ADD', dash:[],    point:'rectRot', data:[19.25, 25.5,  41.75, 31.25, 24.5,  22.5, 15   ] },
-  { label:'PER AWS PLS',                     color:'#1D9E75', dash:[5,3], point:'circle',  data:[18,    47.5,  39,    16.5,  38.25, 32.25, 24  ] },
-  { label:'PER MS Looker Unlimited Monthly', color:'#D85A30', dash:[],    point:'rect',    data:[44.75, 38.25, 94.25, 65.5,  61.5,  65.5, 56   ] },
-  { label:'TEA AWS PLS',                     color:'#D4537E', dash:[5,3], point:'rectRot', data:[16.5,  8,     33.5,  26,    43.75, 19,   10   ] }
+  { label:'BEA MS Support',                 color:'#7F77DD', dash:[],    point:'circle',  data:[0,     0,     0,     4.75,  2.5,   0,    0,    0     ] },
+  { label:'BRO MS GCP Support',              color:'#EF9F27', dash:[5,3], point:'rect',    data:[0,     4,     2,     5.5,   4,     0,    5.75, 8     ] },
+  { label:'EAR MS Support',                  color:'#378ADD', dash:[],    point:'rectRot', data:[19.25, 25.5,  41.75, 31.25, 24.5,  22.5, 15,   20.75] },
+  { label:'PER AWS PLS',                     color:'#1D9E75', dash:[5,3], point:'circle',  data:[18,    47.5,  39,    16.5,  38.25, 32.25, 24,   5.5  ] },
+  { label:'PER MS Looker Unlimited Monthly', color:'#D85A30', dash:[],    point:'rect',    data:[44.75, 38.25, 94.25, 65.5,  61.5,  65.5, 56,   89.75] },
+  { label:'TEA AWS PLS',                     color:'#D4537E', dash:[5,3], point:'rectRot', data:[16.5,  8,     33.5,  26,    43.75, 19,   10,   9    ] }
 ];
 
 const MONTHS = {
@@ -257,6 +257,28 @@ const MONTHS = {
       { name:'TEA AWS PLS',             hrs:10,    a:[['Brandon Barker',8.5],['Jon Birgel',1.5]] }
     ],
     deflTrend:''
+  },
+  august: {
+    label:'August 2026', period:'August 1st – August 31st',
+    tickets:{
+      new:13, closed:14, open:9,
+      breakdown:[
+        { label:'AWS',    count:1, color:'#378ADD', bg:'#E6F1FB', tc:'#185FA5', pct:7.7  },
+        { label:'GCP',    count:3, color:'#EF9F27', bg:'#FAEEDA', tc:'#633806', pct:23.1 },
+        { label:'Looker', count:9, color:'#7F77DD', bg:'#EEEDFE', tc:'#3C3489', pct:69.2 }
+      ]
+    },
+    kpis:{ sla:0, hours:133, hoursMax:200, defl:70, respLabel:'< 15 min', respRaw:15 },
+    execNote:'August: 133 hrs, 0% SLA violations, 70% deflection, 14 tickets closed vs 13 opened — net backlog flat; Looker at 90 hrs leads all clients.',
+    aging:{ d30:5, d30note:'2 Features · 3 Issues', d14:0, d7:0, d7note:'', callout:'5 tickets exceed 30 days (2 Features + 3 Issues) — under active management.' },
+    projects:[
+      { name:'BRO MS GCP Support',      hrs:8,     a:[['Angel Rosario',0.5],['Brandon Barker',7.5]] },
+      { name:'CON MS Support',           hrs:20.75, a:[['Brandon Barker',9.5],['Jon Birgel',3],['Russell Barker',8.25]] },
+      { name:'PER AWS PLS',             hrs:5.5,   a:[['Angel Rosario',2.5],['Jon Birgel',3]] },
+      { name:'PER MS Looker Unlimited', hrs:89.75, a:[['Angel Rosario',9],['Brandon Barker',49],['Russell Barker',31.75]] },
+      { name:'TEA AWS PLS',             hrs:9,     a:[['Brandon Barker',8],['Jon Birgel',1]] }
+    ],
+    deflTrend:'↓ from 82%'
   }
 };
 
@@ -379,7 +401,7 @@ function renderTab(key) {
 }
 
 // Build tabs
-const tabKeys = ['april','may','june','july'];
+const tabKeys = ['april','may','june','july','august'];
 const tabNav  = document.getElementById('tabNav');
 const tabCont = document.getElementById('tabContent');
 tabKeys.forEach((key, i) => {
@@ -453,19 +475,19 @@ new Chart(document.getElementById('chart-clients'), {
 });
 
 // Chart: Tickets opened
-const OV = [5,12,21,20,19,12,11,11];
+const OV = [5,12,21,20,19,12,11,11,13];
 new Chart(document.getElementById('chart-opened'), {
   type:'line',
-  data:{ labels:['Dec','Jan','Feb','Mar','Apr','May','Jun','Jul'], datasets:[{ data:OV, borderColor:'#639922', backgroundColor:'rgba(99,153,34,.10)', borderWidth:2.5, pointRadius:5, pointBackgroundColor:'#639922', fill:true, tension:0.4 }] },
+  data:{ labels:['Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug'], datasets:[{ data:OV, borderColor:'#639922', backgroundColor:'rgba(99,153,34,.10)', borderWidth:2.5, pointRadius:5, pointBackgroundColor:'#639922', fill:true, tension:0.4 }] },
   options:{ responsive:true, maintainAspectRatio:false, layout:{padding:{top:22,right:12}}, plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.parsed.y} tickets`}}}, scales:{ x:{ticks:{color:TC,font:{size:11},autoSkip:false},grid:{color:GC},border:{color:GC}}, y:{min:0,max:25,ticks:{color:TC,font:{size:10},stepSize:5},grid:{color:GC},border:{color:GC}} } },
   plugins:[{ id:'ol', afterDatasetsDraw(chart){ const ctx=chart.ctx; chart.getDatasetMeta(0).data.forEach((pt,i)=>{ ctx.fillStyle=isDark?'#b8d88a':'#3B6D11'; ctx.font='11px -apple-system,sans-serif'; ctx.textAlign='center'; ctx.fillText(OV[i],pt.x,pt.y-10); }); } }]
 });
 
 // Chart: Backlog
-const BV = [8,16,15,14,11,10,9];
+const BV = [8,16,15,14,11,10,9,9];
 new Chart(document.getElementById('chart-backlog'), {
   type:'bar',
-  data:{ labels:['Jan','Feb','Mar','Apr','May','Jun','Jul'], datasets:[{ data:BV, backgroundColor:'#378ADD', borderRadius:3, borderSkipped:false }] },
+  data:{ labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug'], datasets:[{ data:BV, backgroundColor:'#378ADD', borderRadius:3, borderSkipped:false }] },
   options:{ responsive:true, maintainAspectRatio:false, layout:{padding:{top:18,right:12}}, plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.parsed.y} tickets`}}}, scales:{ x:{ticks:{color:TC,font:{size:11},autoSkip:false},grid:{color:GC},border:{color:GC}}, y:{min:0,max:20,ticks:{color:TC,font:{size:10},stepSize:5},grid:{color:GC},border:{color:GC}} } },
   plugins:[{ id:'bl', afterDatasetsDraw(chart){ const ctx=chart.ctx; chart.getDatasetMeta(0).data.forEach((bar,i)=>{ ctx.fillStyle=isDark?'#aac8ee':'#185FA5'; ctx.font='500 11px -apple-system,sans-serif'; ctx.textAlign='center'; ctx.fillText(BV[i],bar.x,bar.y-7); }); } }]
 });
