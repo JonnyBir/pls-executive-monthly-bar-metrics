@@ -469,7 +469,7 @@ const tabNav  = document.getElementById('tabNav');
 const tabCont = document.getElementById('tabContent');
 tabKeys.forEach((key, i) => {
   const btn = document.createElement('button');
-  btn.className = 'tab-btn' + (i === 0 ? ' active' : '');
+  btn.className = 'tab-btn' + (i === tabKeys.length - 1 ? ' active' : '');
   btn.textContent = MONTHS[key].label;
   btn.addEventListener('click', () => {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -480,7 +480,7 @@ tabKeys.forEach((key, i) => {
   tabNav.appendChild(btn);
   const pane = document.createElement('div');
   pane.id = 'tab-' + key;
-  pane.className = 'tab-pane' + (i === 0 ? ' active' : '');
+  pane.className = 'tab-pane' + (i === tabKeys.length - 1 ? ' active' : '');
   pane.innerHTML = renderTab(key);
   tabCont.appendChild(pane);
 });
